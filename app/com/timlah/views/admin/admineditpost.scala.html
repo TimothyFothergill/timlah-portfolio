@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        var easyMDE = new EasyMDE({ 
+        var easyMDE = new EasyMDE({
             element: document.getElementById('content'),
             previewImagesInEditor: true,
             forceSync: true,
@@ -35,6 +35,7 @@
             @helper.inputText(newBlogPostForm("slug"))
             @helper.textarea(newBlogPostForm("content"))
             @helper.inputText(newBlogPostForm("date"))
+            @helper.inputText(newBlogPostForm("tags"), '_label -> "Tags (comma-separated)")
         <button type="submit">Update</button>
         }
     </div>

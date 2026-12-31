@@ -11,6 +11,7 @@ import java.lang.ProcessBuilder.Redirect
 import com.timlah.models.admin.{AdminLoginDetails, NewBlogPostForm}
 import com.timlah.services.admin.AdminService
 import com.timlah.repositories.BlogPostRepository
+import com.timlah.models.BlogTag
 
 import play.api.Logging
 import akka.http.scaladsl.model.DateTime
@@ -78,6 +79,14 @@ class AdminController @Inject() (
     }
   }
 
+  def createBlogTag(tagName: String): Unit = {
+    ??? // TODO: add the ability to create blog tags here
+  }
+
+  def getOrCreateBlogTag(tagName: String): BlogTag = {
+    BlogTag(0, tagName)
+  }
+
   def editPost(id: Int) = Action.async {
     implicit request: MessagesRequest[AnyContent] =>
       val futureBlogPost = blogService.getBlogEntryById(id)
@@ -86,6 +95,7 @@ class AdminController @Inject() (
           futureBlogPost.map(i =>
             i match {
               case Some(blog) => {
+                val tagNames = Some(blog.tags.map(_.map(_.name)).getOrElse(Nil))
                 Ok(
                   com.timlah.views.html.admin.admineditpost(
                     blog,
@@ -94,7 +104,8 @@ class AdminController @Inject() (
                         title = blog.title,
                         slug = blog.slug,
                         content = blog.content,
-                        date = ""
+                        date = "",
+                        tags = tagNames
                       )
                     )
                   )
@@ -155,7 +166,7 @@ class AdminController @Inject() (
         formWithErrors => {
           BadRequest(
             com.timlah.views.html.admin
-              .adminlogin(formWithErrors) // update to NewBlogPost when possible
+              .adminlogin(formWithErrors)
           )
         },
         submittedData => {

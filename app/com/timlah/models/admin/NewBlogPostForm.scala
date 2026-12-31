@@ -1,6 +1,6 @@
 package com.timlah.models.admin
 
-import com.timlah.models.{Author, BlogPost}
+import com.timlah.models.{Author, BlogPost, BlogTag}
 import java.util.Date
 
 import play.api.data._
@@ -12,7 +12,8 @@ case class NewBlogPostForm(
     title: String,
     slug: String,
     content: String,
-    date: String
+    date: String,
+    tags: Option[List[String]]
 )
 
 object NewBlogPostForm {
@@ -22,7 +23,8 @@ object NewBlogPostForm {
       "title"   -> nonEmptyText,
       "slug"    -> nonEmptyText,
       "content" -> nonEmptyText,
-      "date"    -> nonEmptyText
+      "date"    -> nonEmptyText,
+      "tags"    -> optional(list(nonEmptyText))
     )(NewBlogPostForm.apply)(NewBlogPostForm.unapply)
   )
 }
