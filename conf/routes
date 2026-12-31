@@ -14,6 +14,7 @@ GET     /blog                                   com.timlah.controllers.HomeContr
 GET     /latest-blog                            com.timlah.controllers.HomeController.latestBlog()
 GET     /blog/id/:id                            com.timlah.controllers.HomeController.blogByID(id: Int)
 GET     /blog/slug/:slug                        com.timlah.controllers.HomeController.blogBySlug(slug: String)
+GET     /blog/tag/:tagIdentifier                com.timlah.controllers.HomeController.blogPostsByTagIdentifier(tagIdentifier: String)
 
 GET     /pride                                  com.timlah.controllers.HomeController.pride()
 

@@ -1,6 +1,6 @@
 package com.timlah.controllers
 
-import com.timlah.models.{BlogPost, ContactData, EnquiryType}
+import com.timlah.models.{BlogPost, BlogTag, ContactData, EnquiryType}
 import com.timlah.repositories.BlogPostRepository
 import com.timlah.services.{
   CurrentProjects,
@@ -82,8 +82,7 @@ class HomeController @Inject() (
   def latestBlog(): Action[AnyContent] = Action {
     implicit request: Request[AnyContent] =>
       val getFutureBlogPost = repository.getLatestBlogPost
-      val futureSlug        =
-        Await.result(getFutureBlogPost.map(i => i.slug), 3 seconds)
+      val futureSlug        = Await.result(getFutureBlogPost.map(i => i.slug), 3 seconds)
       Redirect(routes.HomeController.blogBySlug(futureSlug))
   }
 
@@ -141,6 +140,29 @@ class HomeController @Inject() (
             )
           )
         )
+      )
+  }
+
+  def blogPostsByTagIdentifier(tagIdentifier: String) = {
+    tagIdentifier.toDoubleOption match {
+      case Some(number) => blogPostsByTagId(tagIdentifier.toInt)
+      case None => blogPostsByTagName(tagIdentifier)
+    }
+  }
+
+  def blogPostsByTagName(tagName: String) = Action.async {
+    implicit request: Request[AnyContent] =>
+      val getFutureBlogPost = repository.getBlogEntriesByTagName(tagName)
+      getFutureBlogPost.map(i =>
+        Ok(com.timlah.views.html.blogposts(i, i.size, markupService))
+      )
+  }
+
+  def blogPostsByTagId(tagId: Int) = Action.async {
+    implicit request: Request[AnyContent] =>
+      val getFutureBlogPost = repository.getBlogEntriesByTagId(tagId)
+      getFutureBlogPost.map(i =>
+        Ok(com.timlah.views.html.blogposts(i, i.size, markupService))
       )
   }
 

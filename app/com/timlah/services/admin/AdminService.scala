@@ -10,7 +10,7 @@ import scala.concurrent.Await
 import scala.concurrent.duration._
 import java.security.SecureRandom
 import com.timlah.models.admin.NewBlogPostForm
-import com.timlah.models.{BlogPost, StoredBlogPost, Author}
+import com.timlah.models.{BlogPost, StoredBlogPost, BlogTag, Author}
 
 class AdminService @Inject() (
     blogService: BlogPostRepository
@@ -25,13 +25,19 @@ class AdminService @Inject() (
     }
   }
 
-  def addNewBlogPostToDatabase(data: NewBlogPostForm) = {
+  def getOrCreateBlogTag(tagName: String): Future[BlogTag] = blogService.getBlogTagByName(tagName).flatMap {
+    case Some(blogTag) => Future.successful(blogTag)
+    case None => blogService.insertBlogTagByName(tagName).map(_.id).map(id => BlogTag(id, tagName))
+  }
+
+  def addNewBlogPostToDatabase(data: NewBlogPostForm): Future[Unit] = {
     val latestBlogPost   = blogService.getLatestBlogPost
-    val latestBlogPostID =
+    val latestBlogPostId =
       Await.result(latestBlogPost.map(i => i.id), 2.seconds)
+    val blogPostId = latestBlogPostId + 1
 
     val blogPost: StoredBlogPost = StoredBlogPost(
-      latestBlogPostID + 1,
+      blogPostId,
       Author.authorDefault,
       None,
       data.title,
@@ -39,7 +45,15 @@ class AdminService @Inject() (
       data.content,
       data.date
     )
-    blogService.insertBlogPost(blogPost)
+
+    for {
+      _ <- Future.successful(blogService.insertBlogPost(blogPost))
+      tags <- data.tags match {
+        case Some(tagNames) => Future.sequence(tagNames.map(tagName => getOrCreateBlogTag(tagName)))
+        case None => Future.successful(Seq.empty)
+      }
+      _ <- Future.sequence(tags.map(tag => blogService.insertPostTag(blogPostId, tag.id)))
+    } yield ()
   }
 
   def dropBlogPostInDatabase(id: Int) = {
@@ -47,6 +61,10 @@ class AdminService @Inject() (
   }
 
   def editBlogPostInDatabase(data: NewBlogPostForm, id: Int) = {
+    val tags = data.tags match {
+      case Some(tagNames) => Some(tagNames.map(tagName => getOrCreateBlogTag(tagName)).toList)
+      case None           => None
+    }
     val currentBlogPost = blogService.getBlogEntryById(id)
     currentBlogPost.map { blogPost =>
       val storedBlogPost: StoredBlogPost = StoredBlogPost(
