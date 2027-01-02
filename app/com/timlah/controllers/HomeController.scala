@@ -152,7 +152,7 @@ class HomeController @Inject() (
 
   def blogPostsByTagName(tagName: String) = Action.async {
     implicit request: Request[AnyContent] =>
-      val getFutureBlogPost = repository.getBlogEntriesByTagName(tagName)
+      val getFutureBlogPost = repository.getBlogEntriesByTagName(tagName).map(_.sortBy(_.id))
       getFutureBlogPost.map(i =>
         Ok(com.timlah.views.html.blogposts(i, i.size, markupService))
       )
@@ -160,7 +160,7 @@ class HomeController @Inject() (
 
   def blogPostsByTagId(tagId: Int) = Action.async {
     implicit request: Request[AnyContent] =>
-      val getFutureBlogPost = repository.getBlogEntriesByTagId(tagId)
+      val getFutureBlogPost = repository.getBlogEntriesByTagId(tagId).map(_.sortBy(_.id))
       getFutureBlogPost.map(i =>
         Ok(com.timlah.views.html.blogposts(i, i.size, markupService))
       )
