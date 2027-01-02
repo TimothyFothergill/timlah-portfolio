@@ -16,14 +16,14 @@ test('get What I Use link', async ({ page }) => {
   await page.getByRole('link', { name: 'What I Use' }).click();
   await expect(page.getByRole('heading', { name: 'Tools, Software, Fonts etc', level: 1 })).toBeVisible();
 });
-test('get Latest Blog link', async ({ page }) => {
+test('get Latest Post link', async ({ page }) => {
   await page.getByRole('link', { name: 'Blog' }).click();
-  await page.getByRole('link', { name: 'Latest Blog Post' }).click();
+  await page.getByRole('link', { name: 'Latest Post' }).click();
   await expect(page).toHaveURL(new RegExp('.*/latest-blog.*'));
 });
-test('get All Blog Posts link', async ({ page }) => {
+test('get All Posts link', async ({ page }) => {
   await page.getByRole('link', { name: 'Blog' }).click();
-  const allBlogLink = page.getByRole('link', { name: 'All Blog Posts' });
+  const allBlogLink = page.getByRole('link', { name: 'All Posts' });
   await expect(allBlogLink).toBeVisible();
 });
 test('get Kitacon 2024 Gallery link', async ({ page }) => {
@@ -51,15 +51,15 @@ test('get Contact Me link', async ({ page }) => {
 });
 test('play background animations', async ({ page }) => {
   await page.getByRole('button', { name: 'play' }).click();
-  const animationActive = await page.evaluate(() => { 
-    return document.body.classList.contains('animate-background'); 
+  const animationActive = await page.evaluate(() => {
+    return document.body.classList.contains('animate-background');
   });
   expect(animationActive).toBe(true);
 });
 test('pause background animations', async ({ page }) => {
   await page.getByRole('button', { name: 'pause' }).click();
-  const animationActive = await page.evaluate(() => { 
-    return document.body.classList.contains('animate-background'); 
+  const animationActive = await page.evaluate(() => {
+    return document.body.classList.contains('animate-background');
   });
   expect(animationActive).toBe(false);
 });
